@@ -1,0 +1,39 @@
+name: Alt Arch Riscv64
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Hugo extended (riscv64)
+    runs-on: ubuntu-24.04-riscv
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Install system libsass
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsass-dev
+
+      - name: Build (extended with system libsass)
+        run: |
+          go version
+          time CGO_ENABLED=1 go build -o hugo-bin -tags extended,dev .
+
+      - name: Verify
+        run: |
+          ./hugo-bin version
+          file hugo-bin
